@@ -1,0 +1,33 @@
+name: Portfolio availability monitor
+on:
+  schedule:
+    - cron: '17 7 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  availability:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check public pages and download assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE="https://uchemichael700.github.io/portfolio"
+          tmp="$(mktemp)"
+          trap 'rm -f "$tmp"' EXIT
+          for path in / /projects/mowaa.html /projects/storage.html /projects/microsoft-365-security.html /projects/machine-learning.html /projects/finance-automation.html /projects/network-infrastructure.html; do
+            curl -fsSL --retry 2 --retry-delay 4 --connect-timeout 15 --max-time 30 "$BASE$path" -o "$tmp"
+            grep -qi "Uchenna Michael" "$tmp"
+            echo "OK: $path"
+          done
+          curl -fsSL --retry 2 --connect-timeout 15 --max-time 30 "$BASE/assets/Uchenna_Michael_Chukwunonyelum_Executive_CV.pdf" -o "$tmp"
+          head -c 5 "$tmp" | grep -q '^%PDF-'
+          echo "OK: CV download"
+          curl -fsSL --retry 2 --connect-timeout 15 --max-time 30 "$BASE/assets/headshot.webp" -o "$tmp"
+          test "$(head -c 4 "$tmp")" = RIFF
+          echo "OK: portfolio portrait"
+          curl -fsSL --retry 2 --connect-timeout 15 --max-time 30 "$BASE/sitemap.xml" -o "$tmp"
+          grep -q '<urlset' "$tmp"
+          echo "OK: sitemap"
