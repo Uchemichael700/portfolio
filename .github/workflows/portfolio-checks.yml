@@ -1,0 +1,61 @@
+name: Portfolio website checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate homepage and navigation
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from collections import Counter
+          from urllib.parse import urlsplit
+          class Check(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.ids = []
+                  self.links = []
+                  self.images = []
+                  self.title = False
+                  self.h1 = 0
+                  self.viewport = False
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  if a.get("id"): self.ids.append(a["id"])
+                  if tag == "a" and a.get("href"): self.links.append(a["href"])
+                  if tag == "img": self.images.append(a)
+                  if tag == "title": self.title = True
+                  if tag == "h1": self.h1 += 1
+                  if tag == "meta" and a.get("name") == "viewport": self.viewport = True
+          root = Path.cwd()
+          checker = Check()
+          checker.feed((root / "index.html").read_text(encoding="utf-8"))
+          errors = []
+          for identifier, count in Counter(checker.ids).items():
+              if count > 1: errors.append("Duplicate ID: " + identifier)
+          for href in checker.links:
+              if href.startswith("#") and href[1:] not in checker.ids:
+                  errors.append("Broken anchor: " + href)
+          for img in checker.images:
+              if "alt" not in img: errors.append("Image missing alternative text")
+              src = img.get("src", "")
+              url = urlsplit(src)
+              if not url.scheme and not url.netloc and not src.startswith("/") and not (root / url.path).is_file():
+                  errors.append("Missing image: " + src)
+          if not checker.title: errors.append("Missing page title")
+          if checker.h1 != 1: errors.append("Expected exactly one H1")
+          if not checker.viewport: errors.append("Missing responsive viewport")
+          if errors: raise SystemExit("\n".join(errors))
+          print("Portfolio checks passed.")
+          PY
