@@ -28,6 +28,9 @@ jobs:
           curl -fsSL --retry 2 --connect-timeout 15 --max-time 30 "$BASE/assets/headshot.webp" -o "$tmp"
           test "$(head -c 4 "$tmp")" = RIFF
           echo "OK: portfolio portrait"
+          curl -fsSL --retry 2 --connect-timeout 15 --max-time 30 "$BASE/assets/mowaa-development-2026-12-14.webp" -o "$tmp"
+          test "$(head -c 4 "$tmp")" = RIFF
+          echo "OK: MOWAA development screenshot"
           curl -fsSL --retry 2 --connect-timeout 15 --max-time 30 "$BASE/sitemap.xml" -o "$tmp"
           grep -q '<urlset' "$tmp"
           echo "OK: sitemap"
