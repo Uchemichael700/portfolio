@@ -13,6 +13,7 @@ IT management, enterprise infrastructure, Microsoft 365, cybersecurity and digit
 | [Microsoft 365 and cybersecurity](https://uchemichael700.github.io/portfolio/projects/microsoft-365-security.html) | Identity, governance and enterprise security |
 | [Machine learning research](https://uchemichael700.github.io/portfolio/projects/machine-learning.html) | F-test feature selection and Random Forest classification |
 | [Finance workflow automation](https://uchemichael700.github.io/portfolio/projects/finance-automation.html) | Approval processes and business process design |
+| [Enterprise network infrastructure](https://uchemichael700.github.io/portfolio/projects/network-infrastructure.html) | Network diagnosis, infrastructure reliability and remediation planning |
 
 Explore the [full portfolio](https://uchemichael700.github.io/portfolio/#projects) for all six case studies, their scope and current status.
 
